@@ -295,7 +295,7 @@ pub mod nix {
                 let path = format!("/dev/{}", n);
                 let m = mnt.iter().find(|m| fs::canonicalize(&m.0).map_or(false, |c| c == Path::new(&path)));
                 let mut fsname = m.map(|m| m.2.clone()).unwrap_or_default();
-                if fsname.is_empty() || fsname == "fuseblk" {
+                if matches!(fsname.as_str(), "" | "fuseblk" | "vfat" | "msdos" | "ntfs3" | "exfat") {
                     if let Ok(f) = crate::source::FileSource::open(&path) { let k = crate::source::get(&f, 0, 512).map(|b| crate::parts::detect_fs(&b)); if let Some(k) = k { if k != crate::parts::FsKind::Unknown { fsname = k.name().into(); } } }
                 }
                 DriveInfo { open_path: path.clone(), name: n.to_string(), label: labels.get(&path).cloned().unwrap_or_default(), fs: fsname, total: size, mount: m.map(|m| m.1.clone()).unwrap_or_default(), ..base.clone() }
@@ -395,10 +395,10 @@ pub mod nix {
             let get = |k: &str| value(&p, k).unwrap_or_default();
             let kind = get("FilesystemType");
             // Apple's own formats cannot be read by this app; its hidden helper volumes only confuse
-            if get("VirtualOrPhysical") == "Virtual" && kind == "apfs" { continue; }
+            if kind == "apfs" || get("Content").starts_with("EF57347C") || get("Content") == "EFI" || get("VolumeName") == "EFI" { continue; }
             let d = DriveInfo {
                 open_path: format!("/dev/r{}", id), name: id.clone(), is_disk: whole && !matches!(kind.as_str(), "exfat" | "msdos" | "ntfs"),
-                label: get("VolumeName"), fs: match kind.as_str() { "exfat" => "exFAT".into(), "msdos" => get("FilesystemUserVisibleName").replace("MS-DOS (", "").replace(')', ""), "ntfs" => "NTFS".into(), "" => get("Content"), k => k.to_uppercase() },
+                label: get("VolumeName"), fs: match kind.as_str() { "exfat" => "exFAT".into(), "msdos" => get("FilesystemUserVisibleName").replace("MS-DOS (", "").replace(')', ""), "ntfs" => "NTFS".into(), "" => get("Content").replace("Apple_", "").replace("GUID_partition_scheme", "").replace("FDisk_partition_scheme", ""), k => k.to_uppercase() },
                 total: value(&p, "Size").or_else(|| value(&p, "TotalSize")).and_then(|s| s.parse().ok()).unwrap_or(0),
                 mount: get("MountPoint"), removable: get("RemovableMedia") == "true" || get("Internal") == "false", usb: get("BusProtocol") == "USB",
                 ssd: value(&p, "SolidState").map(|s| s == "true"), model: get("MediaName"), ..Default::default()

@@ -30,6 +30,7 @@ class Win:
         s.src = r"\\.\R:"; s.disk = ps("(Get-Partition -DriveLetter R).DiskNumber").out.strip(); s.whole = rf"\\.\PhysicalDrive{s.disk}"
     def dp(s, *lines): f = os.path.join(T, "dp.txt"); open(f, "w").write("\n".join(lines)); return run(["diskpart", "/s", f])
     def flush(s): ps("Write-VolumeCache R"); time.sleep(1)
+    settle = flush
     def format(s, kind): s.dp(f'select vdisk file="{s.vhd}"', "select partition 1", f"format fs={kind} label=NEW quick override"); time.sleep(1)
     def close(s): s.dp(f'select vdisk file="{s.vhd}"', "detach vdisk")
 class Mac:
@@ -41,6 +42,7 @@ class Mac:
         o = run(["hdiutil", "attach", "-nobrowse", s.dmg]).out; l = [x.split("\t") for x in o.splitlines() if "/Volumes/" in x][0]
         s.dev, s.root = l[0].strip(), l[-1].strip(); s.src = s.dev.replace("/dev/", "/dev/r"); s.whole = s.src.rsplit("s", 1)[0]
     def flush(s): run(["sync"]); time.sleep(1); run(["diskutil", "unmount", s.dev])
+    def settle(s): s.flush(); s.mount()
     def format(s, kind): run(["diskutil", "eraseVolume", s.names[kind], "NEW", s.dev]); run(["diskutil", "unmount", s.dev], False)
     def mount(s): run(["diskutil", "mount", s.dev]); s.root = [l for l in run(["mount"]).out.splitlines() if l.startswith(s.dev + " ")][0].split(" on ", 1)[1].rsplit(" (", 1)[0]
     def close(s): run(["hdiutil", "detach", "-force", s.whole.replace("/dev/r", "/dev/")], False)
@@ -54,10 +56,15 @@ class Lin:
             if run(["mount", "-t", t] + (["-o", "iocharset=utf8"] if t in ("vfat", "ntfs3", "exfat") else []) + [s.src, s.root], False).returncode == 0: s.driver = t; say("   mounted with", t); return
         raise RuntimeError("no driver for " + s.kind)
     def flush(s): run(["sync"]); run(["umount", s.root])
+    def settle(s): s.flush(); s.mount()
     def format(s, kind): run(s.mk[kind] + [s.src])
     def close(s): run(["umount", s.root], False); run(["losetup", "-d", s.src], False)
 Drive = {"Windows": Win, "Darwin": Mac, "Linux": Lin}[SYS]
 
+def rmtree(p):
+    # on a Mac, deleting a file can also remove its "._" twin in the middle of the walk
+    if SYS == "Darwin": run(["rm", "-rf", p])
+    else: shutil.rmtree(p)
 def recover(src, *flags):
     out = os.path.join(T, "out"); shutil.rmtree(out, ignore_errors=True)
     t = time.time(); r = run([CLI, "recover", src, out, "--quiet", *flags], False); say("  ", (r.out.strip().splitlines() or [""])[-1], r.err.strip()[-300:], f"{time.time() - t:.1f} s")
@@ -90,9 +97,11 @@ for kind in Drive.kinds:
         ok = r.returncode == 3 and not os.path.exists(os.path.join(d.root, "x")); res.append((f"{kind} refuses to save on the same drive", ok)); say("PASS" if ok else "FAIL", kind, "refuses to save on the same drive", r.returncode)
         r = run([CLI, "recover", d.whole, os.path.join(d.root, "x", "y"), "--quiet"], False)
         ok = r.returncode == 3; res.append((f"{kind} refuses for the whole disk too", ok)); say("PASS" if ok else "FAIL", kind, "refuses for the whole disk too", r.returncode)
+        # files that are deleted seconds after they were made never reach the drive: let the system write them first
+        d.settle()
         # 2. delete files and folders the normal way
         gone = {}
-        for n in ("Ảnh", "Tour"): shutil.rmtree(os.path.join(d.root, n)); gone.update({p: h for p, h in orig.items() if p.startswith(n + "/")})
+        for n in ("Ảnh", "Tour"): rmtree(os.path.join(d.root, n)); gone.update({p: h for p, h in orig.items() if p.startswith(n + "/")})
         for p in ("Video/biển đêm.mp4", "Giấy tờ/Ghi chú.docx"): os.remove(os.path.join(d.root, *p.split("/"))); gone[p] = orig[p]
         if SYS == "Windows":
             b = {p: h for p, h in orig.items() if p.startswith("Music/") or p == "Giấy tờ/Kế hoạch chuyến đi.pdf"}
