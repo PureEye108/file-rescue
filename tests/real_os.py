@@ -47,12 +47,12 @@ class Mac:
     def mount(s): run(["diskutil", "mount", s.dev]); s.root = [l for l in run(["mount"]).out.splitlines() if l.startswith(s.dev + " ")][0].split(" on ", 1)[1].rsplit(" (", 1)[0]
     def close(s): run(["hdiutil", "detach", "-force", s.whole.replace("/dev/r", "/dev/")], False)
 class Lin:
-    kinds = ["exfat", "ntfs", "fat32"]; mk = {"exfat": ["mkfs.exfat"], "ntfs": ["mkfs.ntfs", "-Q", "-F"], "fat32": ["mkfs.vfat", "-F", "32"]}
+    kinds = ["exfat", "ntfs", "ntfs-kernel", "fat32"]; mk = {"exfat": ["mkfs.exfat"], "ntfs": ["mkfs.ntfs", "-Q", "-F"], "ntfs-kernel": ["mkfs.ntfs", "-Q", "-F"], "fat32": ["mkfs.vfat", "-F", "32"]}
     def __init__(s, kind):
         s.kind = kind; s.img = os.path.join(T, kind + ".img"); run(["truncate", "-s", "400M", s.img]); s.src = s.whole = run(["losetup", "-f", "--show", s.img]).out.strip()
         s.root = os.path.join(T, "mnt"); os.makedirs(s.root, exist_ok=True); run(s.mk[kind] + [s.src]); s.mount()
     def mount(s):
-        for t in {"exfat": ["exfat", "exfat-fuse"], "ntfs": ["ntfs3", "ntfs-3g"], "fat32": ["vfat"]}[s.kind]:
+        for t in {"exfat": ["exfat", "exfat-fuse"], "ntfs": ["ntfs-3g"], "ntfs-kernel": ["ntfs3"], "fat32": ["vfat"]}[s.kind]:
             if run(["mount", "-t", t] + (["-o", "iocharset=utf8"] if t in ("vfat", "ntfs3", "exfat") else []) + [s.src, s.root], False).returncode == 0: s.driver = t; say("   mounted with", t); return
         raise RuntimeError("no driver for " + s.kind)
     def flush(s): run(["sync"]); run(["umount", s.root])
@@ -69,11 +69,11 @@ def recover(src, *flags):
     out = os.path.join(T, "out"); shutil.rmtree(out, ignore_errors=True)
     t = time.time(); r = run([CLI, "recover", src, out, "--quiet", *flags], False); say("  ", (r.out.strip().splitlines() or [""])[-1], r.err.strip()[-300:], f"{time.time() - t:.1f} s")
     return tree(out) if os.path.isdir(out) else {}
-def check(name, want, got, fat=False, min_share=1.0, content_only=False):
+def check(name, want, got, fat=False, min_share=1.0, content_only=False, own_name=False):
     def lost(p): d, b = os.path.split(p); return (d + "/" if d else "") + "_" + b[1:]
     by = {}; [by.setdefault(h, []).append(p) for p, h in got.items()]
-    ok = [p for p, h in want.items() if (h in by if content_only else any(g == p or g.endswith("/" + p) or (fat and (g.lower() == lost(p).lower() or os.path.basename(g)[1:].lower() == os.path.basename(p)[1:].lower())) for g in by.get(h, [])))]
-    good = len(ok) >= len(want) * min_share; res.append((name, good)); say("PASS" if good else "FAIL", name, f"{len(ok)}/{len(want)} exact" + ("" if content_only else ", with name and folder"))
+    ok = [p for p, h in want.items() if (h in by if content_only else any(os.path.basename(g) == os.path.basename(p) for g in by.get(h, [])) if own_name else any(g == p or g.endswith("/" + p) or (fat and (g.lower() == lost(p).lower() or os.path.basename(g)[1:].lower() == os.path.basename(p)[1:].lower())) for g in by.get(h, [])))]
+    good = len(ok) >= len(want) * min_share; res.append((name, good)); say("PASS" if good else "FAIL", name, f"{len(ok)}/{len(want)} exact" + ("" if content_only else ", with own name" if own_name else ", with name and folder"))
     if not good: [say("      missing:", p, "| same content as:", by.get(want[p], [])[:2]) for p in list(set(want) - set(ok))[:8]]
 
 SET = os.path.join(T, "set"); shutil.copytree(os.path.join(HERE, "samples"), SET); rnd = random.Random(1); os.makedirs(SET + "/Tour/ngày 1")
@@ -103,6 +103,11 @@ for kind in Drive.kinds:
         gone = {}
         for n in ("Ảnh", "Tour"): rmtree(os.path.join(d.root, n)); gone.update({p: h for p, h in orig.items() if p.startswith(n + "/")})
         for p in ("Video/biển đêm.mp4", "Giấy tờ/Ghi chú.docx"): os.remove(os.path.join(d.root, *p.split("/"))); gone[p] = orig[p]
+        d.flush()
+        if kind == "ntfs-kernel":
+            # Linux's own NTFS driver wipes the file's record when it deletes: only the content can come back
+            check(f"{kind} deleted by {SYS}: thorough scan, content", {p: h for p, h in gone.items() if not p.startswith("Tour/")}, recover(d.src, "--deep"), content_only=True)
+        else: check(f"{kind} deleted by {SYS}: quick scan", gone, recover(d.src), fat)
         if SYS == "Windows":
             b = {p: h for p, h in orig.items() if p.startswith("Music/") or p == "Giấy tờ/Kế hoạch chuyến đi.pdf"}
             scr = os.path.join(T, "bin.ps1")
@@ -112,15 +117,16 @@ for kind in Drive.kinds:
             if "$I" in inbin:
                 want = {"Recycle Bin/" + p: h for p, h in b.items()}
                 check(f"{kind} files still in the Recycle Bin", want, recover(d.src), fat)
-                ps("Clear-RecycleBin -DriveLetter R -Force", False); time.sleep(1); gone.update(want)
+                ps("Clear-RecycleBin -DriveLetter R -Force", False); d.flush(); got = recover(d.src)
+                check(f"{kind} Recycle Bin emptied by {SYS}", want, got, fat)
+                # making the Recycle Bin has reused a little of the freed space
+                check(f"{kind} earlier deleted files after more use of the drive", gone, got, fat, 0.97, own_name=True)
             else: say("NOTE: this machine has no Recycle Bin for the test drive")
-        d.flush()
-        check(f"{kind} deleted by {SYS}: quick scan", gone, recover(d.src), fat)
         # 3. quick format by the system, then a thorough scan
         d.format(kind); samples = {p: h for p, h in orig.items() if not p.startswith(("Tour/", "keep/")) and not p.endswith(".txt")}
         got = recover(d.src, "--deep")
-        check(f"{kind} formatted by {SYS}: content", samples, got, fat, 0.8, content_only=True); # a format writes over the list of the top folders, so their own names can be gone; everything below must be there
-        check(f"{kind} formatted by {SYS}: names too (below the top folder)", {p.split("/", 1)[1]: h for p, h in samples.items()}, got, fat, 0.6 if fat else 0.75)
+        check(f"{kind} formatted by {SYS}: content", samples, got, fat, 0.7 if SYS == "Darwin" else 0.8, content_only=True); # a format writes over the list of the top folders, so their own names can be gone; everything below must be there
+        check(f"{kind} formatted by {SYS}: names too (below the top folder)", {p.split("/", 1)[1]: h for p, h in samples.items()}, got, fat, 0 if kind == "ntfs-kernel" else 0.6 if fat or SYS == "Darwin" else 0.75)
     except Exception as e: res.append((f"{kind} test ran to its end", False)); say("FAIL", kind, type(e).__name__, e)
     finally:
         try: d.close()

@@ -211,7 +211,8 @@ impl Collector {
                    best: &dyn Fn(&Rec) -> Option<(u64, u16, String)>, lost: bool, num: u64, seq: u16, depth: u32) -> String {
             if num == 5 { return String::new(); }
             if let Some(s) = memo.get(&(lost, num, seq)) { return s.clone(); }
-            let orphan = "Lost files".to_string();
+            // the name of this folder is gone (its record was used again), but its files should stay together
+            let orphan = format!("Lost files/Folder {}-{}", num, seq);
             if depth > 64 { return orphan; }
             let found = idx.get(&(lost, num)).or_else(|| if lost { idx.get(&(false, num)) } else { None });
             let s = match found {

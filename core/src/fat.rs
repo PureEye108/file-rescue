@@ -206,17 +206,25 @@ impl Fat {
         d
     }
 
-    /// Could this be the middle of a folder? Every entry up to the end must make sense.
-    fn looks_like_more(d: &[u8]) -> bool {
-        let mut n = 0;
-        for e in d.chunks_exact(32).take(64) {
-            if e[0] == 0 { return n > 0; }
-            let ok = if e[11] == 0x0F { e[12] == 0 && e[26] == 0 && e[27] == 0 }
-                else {
-                    let date = le16(e, 24);
-                    e[11] & 0xC0 == 0 && e[0] != b'.' && e[..11].iter().all(|&c| c >= 0x20 || c == 5) && (1..=12).contains(&((date >> 5) & 15)) && date & 31 != 0
-                };
-            if !ok { return false; }
+    /// Could this entry really be one? Random data must practically never pass.
+    fn sound_entry(&self, e: &[u8]) -> bool {
+        if e[11] == 0x0F { return e[12] == 0 && e[26] == 0 && e[27] == 0 && (e[0] == 0xE5 || (1..=20).contains(&(e[0] & 0x3F))); }
+        let date = |v: u16| (1..=12).contains(&((v >> 5) & 15)) && v & 31 != 0;
+        let time = |v: u16| v >> 11 < 24 && (v >> 5) & 63 < 60 && v & 31 < 30;
+        let cluster = if self.kind == FsKind::Fat32 { (le16(e, 20) as u32) << 16 } else { 0 } | le16(e, 26) as u32;
+        let size = le32(e, 28);
+        e[0] != b'.' && e[..11].iter().skip(if e[0] == 5 || e[0] == 0xE5 { 1 } else { 0 }).all(|&c| c >= 0x20 && !c.is_ascii_lowercase() && !b"\"*+,./:;<=>?[\\]|".contains(&c))
+            && e[11] & 0xC8 == 0 && e[12] & !0x18 == 0 && e[13] < 200
+            && date(le16(e, 24)) && time(le16(e, 22)) && (le16(e, 16) == 0 || date(le16(e, 16))) && time(le16(e, 14))
+            && (cluster == 0 || self.valid(cluster)) && (cluster != 0 || size == 0) && (e[11] & 0x10 == 0 || size == 0)
+    }
+
+    /// Could this be the middle of a folder? Every entry must make sense, and after the last one there are only zeros.
+    fn looks_like_more(&self, d: &[u8]) -> bool {
+        let mut n = 0; let mut end = false;
+        for e in d.chunks_exact(32) {
+            if e[0] == 0 { end = true; if e.iter().any(|&b| b != 0) { return false; } continue; }
+            if end || !self.sound_entry(e) { return false; }
             n += 1;
         }
         n > 0
@@ -227,11 +235,11 @@ impl Fat {
         let mut d = self.read_clusters(src, &[first]);
         let mut c = first as usize + 1;
         let mut looked = 0;
-        while c < self.fat.len() && looked < 20_000 && d.len() < (4 << 20) {
+        while c < self.fat.len() && looked < 120_000 && d.len() < (4 << 20) {
             if d.chunks_exact(32).rev().take((self.cs / 32) as usize).any(|e| e[0] == 0) { break; }
             if self.fat[c] != 0 { c += 1; continue; }
             looked += 1;
-            if get(src, self.cluster_off(c as u32), (self.cs as usize).min(2048)).map_or(false, |h| Self::looks_like_more(&h)) { d.extend(self.read_clusters(src, &[c as u32])); }
+            if get(src, self.cluster_off(c as u32), (self.cs as usize).min(2048)).map_or(false, |h| self.looks_like_more(&h)) { d.extend(self.read_clusters(src, &[c as u32])); }
             c += 1;
         }
         d

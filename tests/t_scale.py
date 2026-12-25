@@ -29,7 +29,7 @@ if not which or "many" in which:
 if not which or "fatfolder" in which:
     src = WORK + "/manyfat"; clean(src); os.makedirs(src + "/Tour")
     for i in range(700):
-        with open(f"{src}/Tour/ảnh Hội An {i:04}.jpg", "wb") as f: f.write(b"\xff\xd8\xff\xe0\0\x10JFIF" + struct.pack("<I", i) * 900)
+        with open(f"{src}/Tour/ảnh Hội An {i:04}.jpg", "wb") as f: f.write(b"\xff\xd8\xff\xe0\0\x10JFIF" + os.urandom(random.randint(500, 60000)))
     fs = t_fs.FS("fat32", WORK + "/manyfat.img", size_mb=200); fs.mkfs(); fs.put_tree(src); fs.delete([], ["Tour"])
     r, t, mem = timed(CLI, "scan", fs.img, "--quiet", "--list", WORK + "/many.tsv")
     n = sum(1 for l in open(WORK + "/many.tsv") if l.startswith("1\t") and "Hội An" in l)
