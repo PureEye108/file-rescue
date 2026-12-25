@@ -61,7 +61,7 @@ Khi danh sách tệp của ổ vẫn còn, mọi loại tệp đều lấy lại
 
 ## Đã kiểm tra thế nào
 
-Trước khi phát hành, ứng dụng phải chạy đạt trên máy Windows, Mac và Linux thật. Mỗi máy tự format một ổ thử, ghi tệp vào rồi xoá đi, và mỗi tệp lấy lại được đều được so với bản gốc, từng byte một.
+Trước khi phát hành, ứng dụng phải chạy đạt trên các máy Windows, Mac và Linux của GitHub. Mỗi máy tự format một ổ thử ảo, ghi tệp vào rồi xoá đi, và mỗi tệp lấy lại được đều được so với bản gốc, từng byte một.
 
 Quét nhanh: lấy lại đủ 912 tệp đã xoá, đúng tên và đúng thư mục, trên exFAT, NTFS và FAT32 (trên Mac: exFAT và FAT32). Tệp trong Thùng rác Windows đã dọn sạch cũng trở lại với tên gốc.
 

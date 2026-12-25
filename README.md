@@ -61,7 +61,7 @@ The app is not signed with a paid certificate, so the computer warns you the fir
 
 ## How it was tested
 
-Before a release, the app must pass on real Windows, Mac and Linux machines. Each one formats a test drive, writes files to it and deletes them, and every file that comes back is compared with its original, byte for byte.
+Before a release, the app must pass on Windows, Mac and Linux machines at GitHub. Each one formats a virtual test drive, writes files to it and deletes them, and every file that comes back is compared with its original, byte for byte.
 
 Quick scan: all 912 deleted files came back with their names and folders, on exFAT, NTFS and FAT32 (on the Mac: exFAT and FAT32). Files from an emptied Windows Recycle Bin came back with their original names.
 
