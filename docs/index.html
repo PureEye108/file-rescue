@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Rescue: get back deleted or lost files</title>
+<meta name="description" content="File Rescue finds deleted photos, videos and documents on hard disks, USB sticks and memory cards, and on drives that were formatted by mistake. Free, offline, no limits, no account.">
+<link rel="icon" href="img/icon.png"><link rel="canonical" href="https://pureeye108.github.io/file-rescue/">
+<link rel="alternate" hreflang="en" href="https://pureeye108.github.io/file-rescue/"><link rel="alternate" hreflang="vi" href="https://pureeye108.github.io/file-rescue/vi.html">
+<meta property="og:title" content="File Rescue: get back deleted or lost files"><meta property="og:description" content="File Rescue finds deleted photos, videos and documents on hard disks, USB sticks and memory cards, and on drives that were formatted by mistake. Free, offline, no limits, no account."><meta property="og:image" content="https://pureeye108.github.io/file-rescue/img/share-en.png"><meta name="twitter:card" content="summary_large_image">
+<style>@font-face{font-family:BVP;font-weight:400;font-display:swap;src:url(fonts/be-vietnam-pro-latin-400-normal.woff2)}
+@font-face{font-family:BVP;font-weight:600;font-display:swap;src:url(fonts/be-vietnam-pro-latin-600-normal.woff2)}
+@font-face{font-family:BVP;font-weight:800;font-display:swap;src:url(fonts/be-vietnam-pro-latin-800-normal.woff2)}
+@font-face{font-family:BVP;font-weight:400;font-display:swap;src:url(fonts/be-vietnam-pro-vietnamese-400-normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:BVP;font-weight:600;font-display:swap;src:url(fonts/be-vietnam-pro-vietnamese-600-normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:BVP;font-weight:800;font-display:swap;src:url(fonts/be-vietnam-pro-vietnamese-800-normal.woff2);unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+:root{--sea:#0f4c5c;--deep:#0a3440;--ring:#c94f2c;--paper:#f7f3e9;--ink:#1d2b30;--line:#d9d2c0;--soft:#ece5d5}
+*{box-sizing:border-box}html{scroll-behavior:smooth;color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.65 BVP,"Segoe UI",system-ui,sans-serif}
+a{color:var(--sea);text-underline-offset:.2em}a:focus-visible{outline:3px solid var(--ring);outline-offset:3px;border-radius:4px}
+img{max-width:100%;height:auto;display:block}
+.top{background:var(--sea);color:#fff;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;justify-content:space-between;padding:1rem max(1.25rem,calc((100vw - 70rem)/2))}
+.top a{color:#fff;text-decoration:none}.top nav{display:flex;gap:1.5rem}.top nav a:hover{text-decoration:underline}
+.brand{display:flex;gap:.7rem;align-items:center;font-weight:800}
+.hero{background:linear-gradient(var(--sea) 0,var(--sea) 62%,var(--paper) 62%);color:#fff;padding:3rem max(1.25rem,calc((100vw - 70rem)/2)) 0;max-width:none;margin:0}
+.words{max-width:44rem}h1{font-weight:800;font-size:clamp(2.3rem,6vw,4rem);line-height:1.12;margin:0 0 1rem;letter-spacing:-.02em;text-wrap:balance}
+.hero p{font-size:1.15rem;margin:0 0 1.4rem;color:#e2edee}
+.go{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;align-items:center}
+.btn{background:#fff;color:var(--deep);font-weight:600;text-decoration:none;padding:.85rem 1.4rem;border-radius:.6rem}.btn:hover{background:var(--soft)}
+.quiet{color:#fff}
+.shot{width:100%;border-radius:.7rem;border:1px solid #06232b}.hero .shot{margin-top:1.6rem;box-shadow:0 1.4rem 3rem -1.2rem rgba(6,35,43,.55)}
+section{max-width:72.5rem;margin:4.5rem auto 0;padding:0 1.25rem}
+h2{font-weight:800;font-size:clamp(1.55rem,3.4vw,2.1rem);line-height:1.25;margin:0 0 1.3rem;color:var(--sea);letter-spacing:-.01em;text-wrap:balance}h2 small{font-weight:400;font-size:1rem;color:var(--ink)}
+h3{font-weight:600;font-size:1.2rem;margin:2.4rem 0 1rem}
+ol{margin:0;padding:0;list-style:none;counter-reset:n}ol li{counter-increment:n;position:relative;padding-left:3.4rem;min-height:2.5rem}
+ol li::before{content:counter(n);position:absolute;left:0;top:.05rem;width:2.3rem;height:2.3rem;border-radius:50%;border:.42rem solid var(--ring);display:grid;place-items:center;font-weight:800;font-size:.95rem;line-height:1;color:var(--sea);background:#fff}
+.rules ol{display:grid;gap:1.6rem 2.4rem;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr))}.rules strong{display:block;font-size:1.12rem}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left}th{font-weight:600;padding:.6rem 1.2rem .6rem 0;border-bottom:2px solid var(--sea)}
+td{padding:.85rem 1.2rem .85rem 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:600}
+.what td:nth-child(2){min-width:11rem}
+.how{display:grid;gap:2rem 3rem;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}.how li{margin-bottom:1rem;padding-top:.2rem}
+dl{margin:0;display:grid;gap:1.4rem 2.4rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}dt{font-weight:600;color:var(--sea)}dd{margin:0}
+.note{margin:1.6rem 0 0;max-width:46rem}
+.dl{background:var(--soft);max-width:none;padding:3.2rem max(1.25rem,calc((100vw - 70rem)/2))}.dl td,.dl th{border-color:#cfc6b0}.dl td:last-child{white-space:nowrap}.mine td{background:#fff}.mine td:first-child{padding-left:.9rem;border-left:.35rem solid var(--ring)}
+.two{display:grid;gap:2.5rem 4rem;grid-template-columns:1fr 1fr}.two p{margin:0 0 1rem}.two ul{margin:0;padding-left:1.2rem}.two li{margin-bottom:.7rem}
+footer{margin-top:5rem;background:var(--deep);padding:2rem max(1.25rem,calc((100vw - 70rem)/2));display:flex;flex-wrap:wrap;gap:.8rem 2rem}footer a{color:#fff}
+@media(max-width:46rem){.how,.two{grid-template-columns:minmax(0,1fr)}.hero{padding-top:2rem}.what thead{display:none}.what tr{display:block;padding:1rem 0;border-bottom:1px solid var(--line)}.what td{display:block;border:0;padding:.15rem 0}.what td:nth-child(n+2)::before{content:attr(data-h) ": ";color:var(--sea)}.dl thead{display:none}.dl tr{display:block;padding:.8rem 0;border-bottom:1px solid #cfc6b0}.dl td{display:block;border:0;padding:.1rem 0}.dl .mine{background:#fff;border-left:.35rem solid var(--ring);padding-left:.8rem}.dl .mine td:first-child{border:0;padding-left:0}.hero{background:linear-gradient(var(--sea) 0,var(--sea) 80%,var(--paper) 80%)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html"><img src="img/icon.png" alt="" width="36" height="36">File Rescue</a>
+<nav><a href="#download">Download</a><a href="https://github.com/PureEye108/file-rescue">GitHub</a><a href="vi.html" lang="vi">Tiếng Việt</a></nav></header>
+<main>
+<section class="hero"><div class="words"><h1>Get your deleted files back.</h1><p>File Rescue finds deleted photos, videos and documents on hard disks, USB sticks and memory cards, and on drives that were formatted by mistake. Free, offline, no limits, no account.</p>
+<p class="go"><a class="btn" id="main-dl" href="https://github.com/PureEye108/file-rescue/releases/download/v1.1.0/FileRescue-1.1.0-windows-x64.zip">Download: <span>Windows 10 or 11</span></a><a class="quiet" href="#download">All downloads</a></p></div>
+<img class="shot" src="img/results-en.webp" width="1240" height="780" alt="File Rescue listing deleted photos with a preview"></section>
+<section class="rules"><h2>Before anything else</h2><ol>
+<li><strong>Stop using the drive.</strong> Every new file can land on top of a lost one. Do not save, install or copy anything to it.</li>
+<li><strong>Save to another drive.</strong> File Rescue only reads the drive you scan. It refuses to save recovered files onto it.</li>
+<li><strong>Copy a weak drive first.</strong> If it clicks, disconnects or is very slow, use “Make a drive copy first” and scan the copy. If it gets worse, turn it off and ask a recovery lab.</li>
+</ol></section>
+<section><h2>What happened to your files?</h2><div class="scroll"><table class="what"><thead><tr><th>What happened</th><th>What to do</th><th>What usually comes back</th></tr></thead><tbody>
+<tr><td data-h="What happened">Deleted, or the Recycle Bin was emptied</td><td data-h="What to do">Quick scan</td><td data-h="What usually comes back">The files with their names and folders, if nothing was written over them</td></tr>
+<tr><td data-h="What happened">Card or drive formatted by mistake</td><td data-h="What to do">Thorough scan</td><td data-h="What usually comes back">Most files, and most names. The names of the top folders can be gone</td></tr>
+<tr><td data-h="What happened">Windows says the drive must be formatted</td><td data-h="What to do">Quick scan, then thorough scan</td><td data-h="What usually comes back">Often everything, with names. Do not let Windows format it</td></tr>
+<tr><td data-h="What happened">The partition disappeared</td><td data-h="What to do">Thorough scan of the whole disk</td><td data-h="What usually comes back">The files of the old partitions, with names</td></tr>
+<tr><td data-h="What happened">Deleted from an SSD</td><td data-h="What to do">Quick scan, soon</td><td data-h="What usually comes back">Usually nothing. SSDs wipe deleted files within minutes, and no software can undo that</td></tr>
+<tr><td data-h="What happened">Deleted in a phone&#x27;s own memory</td><td data-h="What to do">Not possible with this app</td><td data-h="What usually comes back">Phones do not let any app read their storage directly. A phone&#x27;s memory card works in a card reader</td></tr>
+</tbody></table></div></section>
+<section class="how"><div><h2>How it works</h2><ol><li>Choose the drive that lost the files.</li><li>Start with the quick scan. It takes seconds to a few minutes.</li><li>Tick the files. Click one to see a preview. “Chance” tells how likely it is to be intact.</li><li>Choose a folder on a different drive and save.</li></ol></div><img class="shot" loading="lazy" src="img/setup-en.webp" width="1170" height="215" alt="Choosing between the quick scan and the thorough scan"></section>
+<section><h2>What it reads</h2><dl><div><dt>Drive formats</dt><dd>exFAT, NTFS, FAT32, FAT16. On other formats, such as Mac (APFS) and Linux (ext4) drives, files can only be found by content, without names.</dd></div><div><dt>Photos</dt><dd>JPG, HEIC, PNG, TIFF, WEBP, PSD and camera RAW: NEF, CR2, CR3, ARW, DNG, RAF, RW2, ORF, PEF.</dd></div><div><dt>Video and sound</dt><dd>MP4, MOV, MTS, AVI, MKV, WMV, MP3, WAV, FLAC, M4A, OGG, APE, DSF.</dd></div><div><dt>Documents</dt><dd>PDF, Word, Excel, PowerPoint, OpenDocument, EPUB, ZIP, RAR, 7Z.</dd></div></dl><p class="note">With the drive&#x27;s own file list, every kind of file comes back. The list above is for files that are found by content only.</p></section>
+<section id="download" class="dl"><h2>Downloads <small>1.1.0</small></h2><div class="scroll"><table><thead><tr><th>Your computer</th><th>File</th><th>Size</th></tr></thead><tbody>
+<tr data-os="windows"><td>Windows 10 or 11</td><td><a href="https://github.com/PureEye108/file-rescue/releases/download/v1.1.0/FileRescue-1.1.0-windows-x64.zip">FileRescue-1.1.0-windows-x64.zip</a></td><td></td></tr>
+<tr data-os="windows-arm"><td>Windows on ARM</td><td><a href="https://github.com/PureEye108/file-rescue/releases/download/v1.1.0/FileRescue-1.1.0-windows-arm64.zip">FileRescue-1.1.0-windows-arm64.zip</a></td><td></td></tr>
+<tr data-os="mac"><td>Mac with Apple chip (M1 and later)</td><td><a href="https://github.com/PureEye108/file-rescue/releases/download/v1.1.0/FileRescue-1.1.0-macos-apple.dmg">FileRescue-1.1.0-macos-apple.dmg</a></td><td></td></tr>
+<tr data-os="mac-intel"><td>Mac with Intel chip</td><td><a href="https://github.com/PureEye108/file-rescue/releases/download/v1.1.0/FileRescue-1.1.0-macos-intel.dmg">FileRescue-1.1.0-macos-intel.dmg</a></td><td></td></tr>
+<tr data-os="linux"><td>Linux, most computers</td><td><a href="https://github.com/PureEye108/file-rescue/releases/download/v1.1.0/FileRescue-1.1.0-linux-x64.AppImage">FileRescue-1.1.0-linux-x64.AppImage</a></td><td></td></tr>
+<tr data-os="linux-arm"><td>Linux on ARM</td><td><a href="https://github.com/PureEye108/file-rescue/releases/download/v1.1.0/FileRescue-1.1.0-linux-arm64.AppImage">FileRescue-1.1.0-linux-arm64.AppImage</a></td><td></td></tr>
+<tr data-os="practice"><td>Practice drive, to try the app safely</td><td><a href="https://github.com/PureEye108/file-rescue/releases/download/v1.1.0/practice-drive.zip">practice-drive.zip</a></td><td></td></tr>
+</tbody></table></div><h3>The first start</h3><dl><div><dt>Windows</dt><dd>Unpack the ZIP and open File Rescue. If a blue window appears, choose “More info”, then “Run anyway”. Say Yes to the administrator question: only an administrator may read a drive directly.</dd></div><div><dt>Mac</dt><dd>Drag the app to Applications and open it. If it is blocked, open System Settings, Privacy &amp; Security, and choose “Open Anyway”. Then press “Start again as administrator” in the app.</dd></div><div><dt>Linux</dt><dd>Allow the AppImage to run (right click, Properties, Executable), open it, and press “Start again as administrator”.</dd></div></dl><p class="note">The app is not signed with a paid certificate, so the computer warns you the first time. The checksums of all files are on the release page. Command line: file-rescue-cli is included.</p></section>
+<section class="two"><div><h2>How it was tested</h2><p>Test drives were filled with real files, then deleted, formatted, cut up and overwritten on purpose. Every recovered file was compared with its original, byte for byte.</p></div><div><h2>What it cannot do</h2><ul><li>Bring back data that was already overwritten.</li><li>Rebuild a file found only by content when it was stored in several pieces. Large videos from a full drive can come back only in part.</li><li>Open BitLocker or other encrypted drives that are locked. Unlock them first.</li><li>Rebuild RAID sets or repair broken hardware.</li></ul></div></section>
+</main>
+<footer><a href="https://github.com/PureEye108/file-rescue">Source code (MIT)</a><a href="https://github.com/PureEye108/file-rescue/releases">All versions</a><a href="https://github.com/PureEye108/file-rescue/issues">Problems and ideas</a><a href="https://pureeye108.github.io/">Other free tools by the same maker</a></footer>
+<script>
+(function(){var u=navigator.userAgent,k=/Windows/.test(u)?"windows":/Mac OS X/.test(u)&&!/iPhone|iPad/.test(u)?"mac":/Linux/.test(u)&&!/Android/.test(u)?"linux":null,r=k&&document.querySelector('tr[data-os="'+k+'"]'),b=document.getElementById("main-dl");
+if(!r){b.href="#download";b.querySelector("span").textContent="Windows, Mac, Linux";return}r.className="mine";b.href=r.querySelector("a").href;b.querySelector("span").textContent=r.cells[0].textContent})();
+</script>
+</body></html>
