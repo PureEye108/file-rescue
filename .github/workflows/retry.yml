@@ -1,0 +1,22 @@
+# GitHub sometimes has no free Mac and gives up on that part of a build. This tries the missing parts again, at most four times.
+name: retry
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/retry.yml']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  again:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - name: Try the failed parts of the newest release build again
+        run: |
+          read -r id result attempt branch < <(gh run list --workflow build.yml --event push --limit 20 --json databaseId,conclusion,attempt,headBranch --jq '[.[] | select(.headBranch | startswith("v"))][0] | "\(.databaseId) \(.conclusion) \(.attempt) \(.headBranch)"')
+          echo "$branch: build $id, attempt $attempt, result $result"
+          if [[ "$result" =~ ^(failure|cancelled)$ && "$attempt" -lt 5 ]]; then gh run rerun "$id" --failed; echo "started again"; fi

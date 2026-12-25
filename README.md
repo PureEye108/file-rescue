@@ -61,13 +61,22 @@ The app is not signed with a paid certificate, so the computer warns you the fir
 
 ## How it was tested
 
-Test drives were filled with real files, then deleted, formatted, cut up and overwritten on purpose. Every recovered file was compared with its original, byte for byte.
+Before a release, the app must pass on real Windows, Mac and Linux machines. Each one formats a test drive, writes files to it and deletes them, and every file that comes back is compared with its original, byte for byte.
+
+Quick scan: all 912 deleted files came back with their names and folders, on exFAT, NTFS and FAT32 (on the Mac: exFAT and FAT32). Files from an emptied Windows Recycle Bin came back with their original names.
+
+After a quick format, the thorough scan found 13 or 14 of 14 photos and documents on Windows and Linux, and 11 of 14 on the Mac.
+
+It was also run on more than 40,000 practice drives with random damage, without a crash.
+
+Not tested yet: drives that are physically failing, and cards straight from a camera.
 
 ## What it cannot do
 
 - Bring back data that was already overwritten.
 - Rebuild a file found only by content when it was stored in several pieces. Large videos from a full drive can come back only in part.
 - Open BitLocker or other encrypted drives that are locked. Unlock them first.
+- Give back the names of files that Linux deleted from an NTFS drive with its built-in driver. Their content can still be found.
 - Rebuild RAID sets or repair broken hardware.
 
 ## Command line and building

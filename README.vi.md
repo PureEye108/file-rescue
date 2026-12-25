@@ -61,13 +61,22 @@ Khi danh sách tệp của ổ vẫn còn, mọi loại tệp đều lấy lại
 
 ## Đã kiểm tra thế nào
 
-Các ổ thử được chép tệp thật vào, rồi cố ý xoá, format, làm phân mảnh và ghi đè. Mỗi tệp cứu được đều được so với bản gốc, từng byte một.
+Trước khi phát hành, ứng dụng phải chạy đạt trên máy Windows, Mac và Linux thật. Mỗi máy tự format một ổ thử, ghi tệp vào rồi xoá đi, và mỗi tệp lấy lại được đều được so với bản gốc, từng byte một.
+
+Quét nhanh: lấy lại đủ 912 tệp đã xoá, đúng tên và đúng thư mục, trên exFAT, NTFS và FAT32 (trên Mac: exFAT và FAT32). Tệp trong Thùng rác Windows đã dọn sạch cũng trở lại với tên gốc.
+
+Sau khi format nhanh, quét kỹ tìm được 13 đến 14 trên 14 ảnh và tài liệu trên Windows và Linux, 11 trên 14 trên Mac.
+
+Ứng dụng cũng đã chạy trên hơn 40.000 ổ thử bị làm hỏng ngẫu nhiên mà không lần nào bị treo hay thoát đột ngột.
+
+Chưa thử với ổ hỏng phần cứng thật và thẻ nhớ lấy thẳng từ máy ảnh.
 
 ## Những gì không làm được
 
 - Lấy lại dữ liệu đã bị ghi đè.
 - Ghép lại tệp chỉ tìm được theo nội dung nhưng nằm rải rác nhiều mảnh. Video lớn trên ổ gần đầy có thể chỉ lấy lại được một phần.
 - Mở ổ BitLocker hoặc ổ mã hoá đang khoá. Hãy mở khoá trước.
+- Lấy lại tên của tệp bị Linux xoá trên ổ NTFS bằng trình điều khiển có sẵn. Nội dung vẫn có thể tìm được.
 - Dựng lại RAID hoặc sửa phần cứng hỏng.
 
 Giấy phép: MIT.

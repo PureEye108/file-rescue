@@ -1,2 +1,16 @@
-{"en":["Test drives were filled with real files, then deleted, formatted, cut up and overwritten on purpose. Every recovered file was compared with its original, byte for byte."],
- "vi":["Các ổ thử được chép tệp thật vào, rồi cố ý xoá, format, làm phân mảnh và ghi đè. Mỗi tệp cứu được đều được so với bản gốc, từng byte một."]}
+{
+ "en": [
+  "Before a release, the app must pass on real Windows, Mac and Linux machines. Each one formats a test drive, writes files to it and deletes them, and every file that comes back is compared with its original, byte for byte.",
+  "Quick scan: all 912 deleted files came back with their names and folders, on exFAT, NTFS and FAT32 (on the Mac: exFAT and FAT32). Files from an emptied Windows Recycle Bin came back with their original names.",
+  "After a quick format, the thorough scan found 13 or 14 of 14 photos and documents on Windows and Linux, and 11 of 14 on the Mac.",
+  "It was also run on more than 40,000 practice drives with random damage, without a crash.",
+  "Not tested yet: drives that are physically failing, and cards straight from a camera."
+ ],
+ "vi": [
+  "Trước khi phát hành, ứng dụng phải chạy đạt trên máy Windows, Mac và Linux thật. Mỗi máy tự format một ổ thử, ghi tệp vào rồi xoá đi, và mỗi tệp lấy lại được đều được so với bản gốc, từng byte một.",
+  "Quét nhanh: lấy lại đủ 912 tệp đã xoá, đúng tên và đúng thư mục, trên exFAT, NTFS và FAT32 (trên Mac: exFAT và FAT32). Tệp trong Thùng rác Windows đã dọn sạch cũng trở lại với tên gốc.",
+  "Sau khi format nhanh, quét kỹ tìm được 13 đến 14 trên 14 ảnh và tài liệu trên Windows và Linux, 11 trên 14 trên Mac.",
+  "Ứng dụng cũng đã chạy trên hơn 40.000 ổ thử bị làm hỏng ngẫu nhiên mà không lần nào bị treo hay thoát đột ngột.",
+  "Chưa thử với ổ hỏng phần cứng thật và thẻ nhớ lấy thẳng từ máy ảnh."
+ ]
+}

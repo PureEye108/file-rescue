@@ -798,6 +798,9 @@ impl App {
             let Some(r) = &self.res else { return };
             let view = &self.view;
             let arrow = |s: SortBy| if self.sort == s { if self.sort_desc { " v" } else { " ^" } } else { "" };
+            // in a small window the table can be moved sideways instead of being cut off
+            egui::ScrollArea::horizontal().auto_shrink([false, false]).show(ui, |ui| {
+            ui.set_min_width(720.0);
             TableBuilder::new(ui).striped(true).resizable(true).sense(egui::Sense::click()).cell_layout(egui::Layout::left_to_right(egui::Align::Center))
                 .column(Column::exact(26.0)).column(Column::initial(200.0).clip(true)).column(Column::initial(105.0).clip(true))
                 .column(Column::initial(76.0)).column(Column::initial(122.0)).column(Column::remainder().at_least(110.0).clip(true))
@@ -825,6 +828,7 @@ impl App {
                         if row.response().clicked() { click = Some(i); }
                     });
                 });
+            });
         });
         for (i, on) in toggles { self.toggle(i, on); }
         if let Some(s) = sort_click { if self.sort == s { self.sort_desc = !self.sort_desc; } else { self.sort = s; self.sort_desc = false; } refilter = true; }
